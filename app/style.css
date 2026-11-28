@@ -278,8 +278,9 @@ footer {
   body { font-size: 15px; }
   h1 { font-size: 1.45rem; }
   .topbar { padding: 0.6rem 0.9rem; }
-  .topbar nav { gap: 0.1rem; }
-  .nav-link { padding: 0.35rem 0.55rem; font-size: 0.88rem; }
+  .topbar nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .nav-link { padding: 0.35rem 0.55rem; font-size: 0.88rem; white-space: nowrap; }
   main { padding: 1rem 0.9rem 2.5rem; }
   .cards { grid-template-columns: 1fr; }
   .grid-2 { grid-template-columns: 1fr; }

@@ -62,7 +62,7 @@ function renderDashboard() {
     <div class="hero-card">
       <span class="label">Sisa bulan ini</span>
       <strong class="big">${formatIDR(tot.balance)}</strong>
-      <span class="label">Target tabungan bulan ini: ${formatIDR(2000000)}</span>
+      <span class="label">Target tabungan (20% pemasukan): ${formatIDR(Math.round(tot.income * 0.2))}</span>
     </div>
   </section>
 
@@ -114,7 +114,7 @@ function renderIncome() {
   <section class="panel tips">
     <h2>Tips menaikkan pemasukan</h2>
     <ul>
-      <li>Jualan online Sari menyumbang ${formatIDR(1500000)} bulan ini — naik Rp 250.000 dari Oktober.</li>
+      <li>Jualan online Sari menyumbang ${formatIDR(1500000)} bulan ini — 16% dari seluruh pemasukan.</li>
       <li>Bonus proyek cair tiap pertengahan bulan; sisihkan 50% langsung ke Dana Darurat.</li>
     </ul>
   </section>`;
@@ -152,6 +152,11 @@ function renderBudget() {
   const budgets = budgetStatus(s.month);
   const totalBudget = budgets.reduce((a, b) => a + b.budget, 0);
   const totalUsed = budgets.reduce((a, b) => a + b.used, 0);
+  const tot = monthTotals(s.month);
+  const byCat = expenseByCategory(s.month);
+  const needs = (byCat['Belanja Harian'] || 0) + (byCat['Tagihan'] || 0) + (byCat['Transport'] || 0);
+  const wants = (byCat['Pendidikan'] || 0) + (byCat['Hiburan'] || 0);
+  const saveTarget = Math.round(tot.income * 0.2);
   return `
   <section class="page-head">
     <div><h1>Perencana Budget</h1><p class="lead">Budget ${monthLabel(s.month)}: <strong>${formatIDR(totalBudget)}</strong>.
@@ -169,9 +174,11 @@ function renderBudget() {
   </section>
   <section class="panel tips">
     <h2>Aturan 50 / 30 / 20 keluarga ini</h2>
-    <p>Dari pemasukan ${formatIDR(9250000)}: kebutuhan (tagihan, belanja, transport) ${formatIDR(4625000)} (50%),
-    keinginan (hiburan, pendidikan tambahan) ${formatIDR(2775000)} (30%), tabungan ${formatIDR(1850000)} (20%).
-    Bulan ini tabungan sudah ${formatIDR(2000000)} — di atas target.</p>
+    <p>Dari pemasukan ${formatIDR(tot.income)}: target kebutuhan ${formatIDR(Math.round(tot.income * 0.5))} (50%),
+    keinginan ${formatIDR(Math.round(tot.income * 0.3))} (30%), tabungan ${formatIDR(saveTarget)} (20%).
+    Realisasi bulan ini: kebutuhan (belanja, tagihan, transport) ${formatIDR(needs)}, hiburan + pendidikan
+    ${formatIDR(wants)}, total pengeluaran ${formatIDR(tot.expense)}, sisa ${formatIDR(tot.balance)} —
+    cukup untuk target tabungan 20%.</p>
   </section>`;
 }
 
