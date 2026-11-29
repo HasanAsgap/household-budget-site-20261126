@@ -186,7 +186,8 @@ export function monthlySeries() {
 }
 
 export function formatIDR(n) {
-  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+  // Spasi tanpa-putus: "Rp" tidak pernah terpisah dari angkanya di HP.
+  return 'Rp\u00a0' + Math.round(n).toLocaleString('id-ID');
 }
 
 export function formatDate(dateStr) {

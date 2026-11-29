@@ -35,7 +35,10 @@ export function drawDonut(canvas, byCategory) {
     return;
   }
   const cx = w / 2;
-  const cy = (h - 96) / 2 + 8;
+  const cols = w >= 480 ? 2 : 1;
+  const rows = Math.ceil(entries.length / cols);
+  const reserve = rows * 22 + 14;
+  const cy = (h - reserve) / 2 + 8;
   const r = Math.min(cx, cy) - 14;
   const inner = r * 0.62;
   let angle = -Math.PI / 2;
@@ -60,19 +63,20 @@ export function drawDonut(canvas, byCategory) {
   ctx.font = '700 17px system-ui, sans-serif';
   ctx.fillText(moneyShort(total), cx, cy + 16);
 
-  // Legenda
+  // Legenda: dua kolom di layar lebar, satu kolom di layar sempit,
+  // tiap baris membawa persentase dan nilai Rupiah.
   ctx.font = '13px system-ui, sans-serif';
   ctx.textAlign = 'left';
-  const legendY = h - 96 + 26;
-  const colW = Math.max(150, w / 2);
+  const legendY = h - reserve + 24;
+  const colW = Math.max(150, w / cols);
   entries.forEach(([cat, val], i) => {
-    const x = 8 + (i % 2) * colW;
-    const y = legendY + Math.floor(i / 2) * 22;
+    const x = 8 + (i % cols) * colW;
+    const y = legendY + Math.floor(i / cols) * 22;
     ctx.fillStyle = CATEGORY_COLORS[cat] || '#8a8f98';
     ctx.fillRect(x, y - 10, 12, 12);
     ctx.fillStyle = '#374151';
     const pct = Math.round((val / total) * 100);
-    ctx.fillText(`${cat} — ${pct}%`, x + 18, y);
+    ctx.fillText(`${cat} — ${pct}% · ${moneyShort(val)}`, x + 18, y);
   });
 }
 
@@ -82,7 +86,7 @@ export function drawMonthlyBars(canvas, rows) {
   ctx.clearRect(0, 0, w, h);
   const padL = 68;
   const padB = 30;
-  const padT = 14;
+  const padT = 32;
   const plotW = w - padL - 12;
   const plotH = h - padT - padB;
   const max = Math.max(...rows.map((r) => Math.max(r.income, r.expense)), 1);
@@ -114,17 +118,22 @@ export function drawMonthlyBars(canvas, rows) {
     ctx.fillRect(cx + 3, padT + plotH - eh, barW, eh);
     ctx.fillStyle = '#374151';
     ctx.textAlign = 'center';
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillText(moneyShort(row.income), cx - 3 - barW / 2, padT + plotH - ih - 5);
+    ctx.fillText(moneyShort(row.expense), cx + 3 + barW / 2, padT + plotH - eh - 5);
+    ctx.font = '12px system-ui, sans-serif';
     ctx.fillText(row.month.slice(5) + '/' + row.month.slice(2, 4), cx, h - 10);
   });
 
-  // Keterangan warna
+  // Keterangan warna, di ruang atas yang kini lega dari garis grid.
   ctx.textAlign = 'left';
+  ctx.font = '12px system-ui, sans-serif';
   ctx.fillStyle = '#2e7d4f';
-  ctx.fillRect(padL, 0, 12, 12);
+  ctx.fillRect(padL, 8, 12, 12);
   ctx.fillStyle = '#374151';
-  ctx.fillText('Pemasukan', padL + 17, 11);
+  ctx.fillText('Pemasukan', padL + 17, 19);
   ctx.fillStyle = '#c04a5a';
-  ctx.fillRect(padL + 110, 0, 12, 12);
+  ctx.fillRect(padL + 110, 8, 12, 12);
   ctx.fillStyle = '#374151';
-  ctx.fillText('Pengeluaran', padL + 127, 11);
+  ctx.fillText('Pengeluaran', padL + 127, 19);
 }

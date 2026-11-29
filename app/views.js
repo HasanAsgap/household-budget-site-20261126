@@ -46,6 +46,7 @@ function renderDashboard() {
   const tot = monthTotals(ym);
   const byCat = expenseByCategory(ym);
   const budgets = budgetStatus(ym);
+  const otherCat = byCat['Lainnya'] || 0;
   const over = budgets.filter((b) => b.left < 0);
   const recent = [...s.expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
   const goals = s.goals.map((g) => ({ ...g, pct: g.saved / g.target }));
@@ -63,6 +64,7 @@ function renderDashboard() {
       <span class="label">Sisa bulan ini</span>
       <strong class="big">${formatIDR(tot.balance)}</strong>
       <span class="label">Target tabungan (20% pemasukan): ${formatIDR(Math.round(tot.income * 0.2))}</span>
+      <button class="btn light" data-add="expense">+ Catat Pengeluaran</button>
     </div>
   </section>
 
@@ -82,16 +84,20 @@ function renderDashboard() {
     <article class="panel">
       <h2>Budget bulan ini</h2>
       ${budgets.map((b) => `<div class="budget-row">
-        <div class="budget-head"><span>${esc(b.category)}</span><span>${formatIDR(b.used)} / ${formatIDR(b.budget)}</span></div>
+        <div class="budget-head"><span>${esc(b.category)}</span><span>${formatIDR(b.used)} / ${formatIDR(b.budget)} · <span class="${b.left < 0 ? 'over-text' : ''}">${b.left < 0 ? 'Lewat ' + formatIDR(-b.left) : 'Sisa ' + formatIDR(b.left)}</span></span></div>
         ${pctBar(b.pct, b.left < 0)}
-        <span class="budget-note ${b.left < 0 ? 'over-text' : ''}">${b.left < 0 ? 'Lewat ' + formatIDR(-b.left) : 'Sisa ' + formatIDR(b.left)}</span>
       </div>`).join('')}
-      <p class="hint"><a href="#/budget">Atur budget →</a></p>
+      ${otherCat > 0 ? `<div class="budget-row">
+        <div class="budget-head"><span>Lainnya</span><span>${formatIDR(otherCat)} terpakai · Tanpa budget</span></div>
+        <div class="bar"><div class="bar-fill" style="width:100%; background:#8a8f98"></div></div>
+      </div>` : ''}
+      <p class="budget-total">Total pengeluaran: <strong>${formatIDR(tot.expense)}</strong></p>
+      <p class="hint"><a href="#/budget">Atur budget →</a> · <a href="#/pengeluaran">Lihat Belanja Harian →</a></p>
     </article>
   </section>
 
   <section class="panel">
-    <h2>Pengeluaran terakhir</h2>
+    <div class="panel-head"><h2>Pengeluaran terakhir</h2><button class="btn small primary" data-add="expense">+ Catat Pengeluaran</button></div>
     ${txTable(recent, 'expense', 'Belum ada pengeluaran.')}
     <p class="hint"><a href="#/pengeluaran">Semua pengeluaran →</a></p>
   </section>`;
@@ -164,10 +170,9 @@ function renderBudget() {
   </section>
   <section class="panel">
     ${budgets.map((b) => `<div class="budget-edit">
-      <div class="budget-head"><span>${esc(b.category)}</span><span>${formatIDR(b.used)} terpakai</span></div>
+      <div class="budget-head"><span>${esc(b.category)}</span><span>${formatIDR(b.used)} terpakai · <span class="${b.left < 0 ? 'over-text' : ''}">${b.left < 0 ? 'Lewat ' + formatIDR(-b.left) : 'Sisa ' + formatIDR(b.left)}</span></span></div>
       ${pctBar(b.pct, b.left < 0)}
       <label>Budget bulanan <input type="number" min="0" step="1000" value="${b.budget}" data-budget="${esc(b.category)}" aria-label="Budget ${esc(b.category)}"> </label>
-      <span class="budget-note ${b.left < 0 ? 'over-text' : ''}">${b.left < 0 ? 'Lewat ' + formatIDR(-b.left) : 'Sisa ' + formatIDR(b.left)}</span>
     </div>`).join('')}
     <button class="btn primary" id="save-budgets">Simpan Budget</button>
     <span id="budget-saved" class="saved-msg" hidden>✓ Budget tersimpan.</span>
